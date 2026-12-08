@@ -9,11 +9,13 @@ import { WorkoutSession } from '@/lib/types';
 export default function HomePage() {
   const router = useRouter();
   const [workouts, setWorkouts] = useState<WorkoutSession[]>([]);
+  const [sevenDaysAgo, setSevenDaysAgo] = useState<number>(0);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setWorkouts(getWorkouts());
+    setSevenDaysAgo(Date.now() - 7 * 86400000);
   }, []);
 
   const handleFileSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -29,10 +31,10 @@ export default function HomePage() {
     reader.readAsDataURL(file);
   };
 
-  const sevenDaysAgo = Date.now() - 7 * 86400000;
-  const recentWeek = workouts.filter(
-    (w) => new Date(w.dateISO).getTime() >= sevenDaysAgo
-  );
+  const recentWeek =
+    sevenDaysAgo > 0
+      ? workouts.filter((w) => new Date(w.dateISO).getTime() >= sevenDaysAgo)
+      : workouts;
   const prsCount = recentWeek.filter((w) => w.isPR).length;
 
   return (
